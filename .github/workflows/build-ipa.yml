@@ -1,1 +1,42 @@
 
+name: Build Unsigned IPA
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: XcodeGen Kur
+        run: brew install xcodegen
+
+      - name: Xcode Projesi Oluştur
+        run: xcodegen generate
+
+      - name: Uygulamayı Derle
+        run: |
+          xcodebuild -project AracTV.xcodeproj \
+            -scheme AracTV \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: IPA Paketle
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/AracTV.app Payload/
+          zip -r AracTV.ipa Payload
+
+      - name: IPA Dosyasını Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: AracTV-IPA
+          path: AracTV.ipa
