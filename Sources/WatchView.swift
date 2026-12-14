@@ -18,10 +18,10 @@ struct WatchView: View {
 
     @State private var channels: [ChannelItem] = [
         ChannelItem(name: "YouTube", category: "Video", url: "https://youtube.com", isWeb: true),
-        ChannelItem(name: "TRT 1 Canlı", category: "Ulusal", url: "https://trt.com.tr", isWeb: false),
-        ChannelItem(name: "TRT Haber", category: "Haber", url: "https://trt.com.tr", isWeb: false),
-        ChannelItem(name: "TRT Müzik", category: "Müzik", url: "https://trt.com.tr", isWeb: false),
-        ChannelItem(name: "TRT 2", category: "Kültür", url: "https://trt.com.tr", isWeb: false)
+        ChannelItem(name: "TRT 1 Canlı", category: "Ulusal", url: "https://tabii.com", isWeb: true),
+        ChannelItem(name: "TRT Haber", category: "Haber", url: "https://trthaber.com", isWeb: true),
+        ChannelItem(name: "TRT Müzik", category: "Müzik", url: "https://tabii.com", isWeb: true),
+        ChannelItem(name: "TRT 2", category: "Kültür", url: "https://tabii.com", isWeb: true)
     ]
 
     let filters = ["Tüm kaynaklar", "YouTube", "M3U8 / TV"]
