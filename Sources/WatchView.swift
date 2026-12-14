@@ -34,7 +34,7 @@ struct WatchView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                // Üst Başlık ve Ekle / Düzenle Butonları
+                // Üst Başlık ve Ekle / Silme Modu Butonları
                 HStack {
                     Text("İzle")
                         .font(.largeTitle.bold())
@@ -185,8 +185,8 @@ struct WatchView: View {
             }
         }
         .fullScreenCover(item: $activeChannel) { channel in
-            if channel.isWeb, let url = URL(string: channel.url) {
-                WebPlayerSheet(title: channel.name, url: url)
+            if channel.isWeb {
+                WebPlayerSheet(title: channel.name, urlString: channel.url)
             } else {
                 StreamPlayerSheet(title: channel.name, streamURL: channel.url)
             }
