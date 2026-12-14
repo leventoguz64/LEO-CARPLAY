@@ -38,7 +38,6 @@ struct WatchView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                // Üst Başlık ve + Butonu
                 HStack {
                     Text("İzle")
                         .font(.largeTitle)
@@ -60,7 +59,8 @@ struct WatchView: View {
                     }
                     Button(action: { showAddSheet = true }) {
                         Image(systemName: "plus")
-                            .font(.title3.bold())
+                            .font(.title3)
+                            .fontWeight(.bold)
                             .padding(10)
                             .background(Color.cardDark)
                             .foregroundColor(.neonLime)
@@ -68,7 +68,6 @@ struct WatchView: View {
                     }
                 }
 
-                // Arama Çubuğu
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundColor(.gray)
                     TextField("Kanal, YouTube veya link ara...", text: $searchText)
@@ -77,7 +76,6 @@ struct WatchView: View {
                 .background(Color.cardDark)
                 .cornerRadius(14)
 
-                // Durum Kartı (Sınırsız Açık Kaynak Plan)
                 HStack {
                     Image(systemName: "infinity.circle.fill")
                         .font(.title)
@@ -91,20 +89,21 @@ struct WatchView: View {
                     }
                     Spacer()
                     Text("Sınırsız")
-                        .font(.subheadline.bold())
+                        .font(.subheadline)
+                        .fontWeight(.bold)
                         .foregroundColor(.neonLime)
                 }
                 .padding()
                 .background(Color.cardDark)
                 .cornerRadius(16)
 
-                // Filtre Butonları
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(filters, id: \.self) { filter in
                             Button(action: { selectedFilter = filter }) {
                                 Text(filter)
-                                    .font(.subheadline.bold())
+                                    .font(.subheadline)
+                                    .fontWeight(.bold)
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 8)
                                     .background(selectedFilter == filter ? Color.neonLime : Color.cardDark)
@@ -115,9 +114,9 @@ struct WatchView: View {
                     }
                 }
 
-                // Kanallar / İçerikler
                 Text("Kanallar ve Platformlar")
-                    .font(.title3.bold())
+                    .font(.title3)
+                    .fontWeight(.bold)
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
                     ForEach(filteredChannels) { channel in
@@ -147,7 +146,6 @@ struct WatchView: View {
             }
             .padding()
         }
-        // Oynatıcı Açılışı
         .fullScreenCover(item: $activeChannel) { item in
             if item.isWeb {
                 WebPlayerSheet(title: item.name, urlString: item.url)
@@ -155,7 +153,6 @@ struct WatchView: View {
                 StreamPlayerSheet(title: item.name, streamURL: item.url)
             }
         }
-        // Yeni Link Ekleme Penceresi
         .sheet(isPresented: $showAddSheet) {
             NavigationView {
                 Form {
