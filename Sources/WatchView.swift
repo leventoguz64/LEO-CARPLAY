@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ChannelItem: Identifiable, Codable {
+struct ChannelItem: Identifiable, Codable, Equatable {
     var id = UUID()
     let name: String
     let category: String
@@ -15,16 +15,12 @@ struct WatchView: View {
     @State private var newName = ""
     @State private var newURL = ""
     @State private var activeChannel: ChannelItem?
+    @State private var isEditMode = false
 
-    @State private var channels: [ChannelItem] = [
-        ChannelItem(name: "YouTube", category: "Video", url: "https://youtube.com", isWeb: true),
-        ChannelItem(name: "TRT 1 Canlı", category: "Ulusal", url: "https://tabii.com", isWeb: true),
-        ChannelItem(name: "TRT Haber", category: "Haber", url: "https://trthaber.com", isWeb: true),
-        ChannelItem(name: "TRT Müzik", category: "Müzik", url: "https://tabii.com", isWeb: true),
-        ChannelItem(name: "TRT 2", category: "Kültür", url: "https://tabii.com", isWeb: true)
-    ]
+    @State private var channels: [ChannelItem] = []
 
     let filters = ["Tüm kaynaklar", "YouTube", "M3U8 / TV"]
+    private let storageKey = "SavedChannels_LeoPlay_v1"
 
     var filteredChannels: [ChannelItem] {
         channels.filter { item in
@@ -38,75 +34,51 @@ struct WatchView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                // Üst Başlık ve Ekle / Düzenle Butonları
                 HStack {
                     Text("İzle")
-                        .font(.largeTitle)
-                        .fontWeight(.heavy)
-                    Spacer()
-                    Button(action: {
-                        activeChannel = ChannelItem(name: "YouTube", category: "Video", url: "https://youtube.com", isWeb: true)
-                    }) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "play.rectangle.fill")
-                            Text("YouTube")
-                                .fontWeight(.bold)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(Color.red)
+                        .font(.largeTitle.bold())
                         .foregroundColor(.white)
-                        .cornerRadius(16)
+
+                    Spacer()
+
+                    Button(action: {
+                        withAnimation { isEditMode.toggle() }
+                    }) {
+                        Image(systemName: isEditMode ? "checkmark.circle.fill" : "trash.circle.fill")
+                            .font(.title2)
+                            .foregroundColor(isEditMode ? .green : .red)
                     }
+
                     Button(action: { showAddSheet = true }) {
-                        Image(systemName: "plus")
-                            .font(.title3)
-                            .fontWeight(.bold)
-                            .padding(10)
-                            .background(Color.cardDark)
-                            .foregroundColor(.neonLime)
-                            .clipShape(Circle())
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title2)
+                            .foregroundColor(Color(red: 0.8, green: 1.0, blue: 0.0))
                     }
                 }
+                .padding(.top, 8)
 
+                // Arama Kutusu
                 HStack {
-                    Image(systemName: "magnifyingglass").foregroundColor(.gray)
-                    TextField("Kanal, YouTube veya link ara...", text: $searchText)
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(.gray)
+                    TextField("Kanal veya platform ara...", text: $searchText)
+                        .foregroundColor(.white)
                 }
                 .padding(12)
-                .background(Color.cardDark)
-                .cornerRadius(14)
+                .background(Color(white: 0.14))
+                .cornerRadius(12)
 
-                HStack {
-                    Image(systemName: "infinity.circle.fill")
-                        .font(.title)
-                        .foregroundColor(.neonLime)
-                    VStack(alignment: .leading) {
-                        Text("Açık Kaynak Sürüm")
-                            .font(.headline)
-                        Text("Sınırsız oynatma aktif")
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                    }
-                    Spacer()
-                    Text("Sınırsız")
-                        .font(.subheadline)
-                        .fontWeight(.bold)
-                        .foregroundColor(.neonLime)
-                }
-                .padding()
-                .background(Color.cardDark)
-                .cornerRadius(16)
-
+                // Filtre Butonları
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(filters, id: \.self) { filter in
                             Button(action: { selectedFilter = filter }) {
                                 Text(filter)
-                                    .font(.subheadline)
-                                    .fontWeight(.bold)
+                                    .font(.subheadline.bold())
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 8)
-                                    .background(selectedFilter == filter ? Color.neonLime : Color.cardDark)
+                                    .background(selectedFilter == filter ? Color(red: 0.8, green: 1.0, blue: 0.0) : Color(white: 0.16))
                                     .foregroundColor(selectedFilter == filter ? .black : .white)
                                     .cornerRadius(20)
                             }
@@ -114,73 +86,156 @@ struct WatchView: View {
                     }
                 }
 
-                Text("Kanallar ve Platformlar")
-                    .font(.title3)
-                    .fontWeight(.bold)
+                HStack {
+                    Text("Kanallar ve Platformlar")
+                        .font(.title3.bold())
+                        .foregroundColor(.white)
+                    Spacer()
+                    if isEditMode {
+                        Text("Silmek için kırmızı X'e basın")
+                            .font(.caption)
+                            .foregroundColor(.red)
+                    }
+                }
 
+                // Kanal Kartları Izgarası
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
                     ForEach(filteredChannels) { channel in
-                        Button(action: { activeChannel = channel }) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                ZStack {
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .fill(Color.black.opacity(0.6))
-                                        .frame(height: 80)
-                                    Image(systemName: channel.isWeb ? "play.tv.fill" : "antenna.radiowaves.left.and.right")
-                                        .font(.largeTitle)
-                                        .foregroundColor(channel.isWeb ? .red : .neonLime)
+                        ZStack(alignment: .topTrailing) {
+                            Button(action: {
+                                if !isEditMode {
+                                    activeChannel = channel
                                 }
-                                Text(channel.name)
-                                    .font(.headline)
-                                    .foregroundColor(.white)
-                                Text(channel.category)
-                                    .font(.caption)
-                                    .foregroundColor(.gray)
+                            }) {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .fill(Color.black.opacity(0.6))
+                                            .frame(height: 64)
+
+                                        Image(systemName: channel.isWeb ? "play.rectangle.fill" : "antenna.radiowaves.left.and.right")
+                                            .font(.title)
+                                            .foregroundColor(channel.isWeb ? .red : Color(red: 0.8, green: 1.0, blue: 0.0))
+                                    }
+
+                                    Text(channel.name)
+                                        .font(.headline)
+                                        .foregroundColor(.white)
+                                        .lineLimit(1)
+
+                                    Text(channel.category)
+                                        .font(.caption)
+                                        .foregroundColor(.gray)
+                                }
+                                .padding(12)
+                                .background(Color(white: 0.13))
+                                .cornerRadius(16)
                             }
-                            .padding(12)
-                            .background(Color.cardDark)
-                            .cornerRadius(16)
+                            .contextMenu {
+                                Button(role: .destructive) {
+                                    deleteChannel(channel)
+                                } label: {
+                                    Label("Kanalı Sil", systemImage: "trash")
+                                }
+                            }
+
+                            if isEditMode {
+                                Button(action: {
+                                    deleteChannel(channel)
+                                }) {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .font(.title2)
+                                        .foregroundColor(.red)
+                                        .background(Color.black.clipShape(Circle()))
+                                }
+                                .offset(x: 6, y: -6)
+                            }
                         }
                     }
                 }
             }
             .padding()
         }
-        .fullScreenCover(item: $activeChannel) { item in
-            if item.isWeb {
-                WebPlayerSheet(title: item.name, urlString: item.url)
-            } else {
-                StreamPlayerSheet(title: item.name, streamURL: item.url)
-            }
+        .background(Color.black.ignoresSafeArea())
+        .onAppear {
+            loadChannels()
         }
         .sheet(isPresented: $showAddSheet) {
             NavigationView {
                 Form {
-                    Section(header: Text("Yeni Yayın veya Web Linki Ekle")) {
-                        TextField("Başlık (Örn: Spor TV veya YouTube)", text: $newName)
-                        TextField("URL (.m3u8 veya https://...)", text: $newURL)
+                    Section(header: Text("Yeni Kanal / Platform Bilgileri")) {
+                        TextField("Kanal Adı (Örn: ATV Canlı)", text: $newName)
+                        TextField("Link (https://... veya .m3u8)", text: $newURL)
                             .keyboardType(.URL)
                             .autocapitalization(.none)
                     }
                 }
-                .navigationTitle("Kaynak Ekle")
+                .navigationTitle("Yeni Kaynak Ekle")
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Kaydet") {
-                            if !newName.isEmpty && !newURL.isEmpty {
-                                let isWeb = !newURL.lowercased().contains(".m3u8")
-                                channels.append(ChannelItem(name: newName, category: isWeb ? "Web" : "IPTV", url: newURL, isWeb: isWeb))
-                                newName = ""
-                                newURL = ""
-                                showAddSheet = false
-                            }
-                        }
-                    }
                     ToolbarItem(placement: .cancellationAction) {
                         Button("İptal") { showAddSheet = false }
                     }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Kaydet") {
+                            addNewChannel()
+                        }
+                        .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty || newURL.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
                 }
             }
+        }
+        .fullScreenCover(item: $activeChannel) { channel in
+            if channel.isWeb, let url = URL(string: channel.url) {
+                WebPlayerSheet(title: channel.name, url: url)
+            } else {
+                StreamPlayerSheet(title: channel.name, streamURL: channel.url)
+            }
+        }
+    }
+
+    private func loadChannels() {
+        if let data = UserDefaults.standard.data(forKey: storageKey),
+           let decoded = try? JSONDecoder().decode([ChannelItem].self, from: data) {
+            channels = decoded
+        } else {
+            channels = [
+                ChannelItem(name: "YouTube", category: "Video", url: "https://youtube.com", isWeb: true),
+                ChannelItem(name: "TRT 1 Canlı", category: "Ulusal", url: "https://tabii.com", isWeb: true),
+                ChannelItem(name: "TRT Haber", category: "Haber", url: "https://trthaber.com", isWeb: true)
+            ]
+            saveChannels()
+        }
+    }
+
+    private func saveChannels() {
+        if let encoded = try? JSONEncoder().encode(channels) {
+            UserDefaults.standard.set(encoded, forKey: storageKey)
+        }
+    }
+
+    private func addNewChannel() {
+        var cleanURL = newURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !cleanURL.hasPrefix("http") {
+            cleanURL = "https://" + cleanURL
+        }
+        let isStream = cleanURL.lowercased().contains(".m3u8")
+        let item = ChannelItem(
+            name: newName.trimmingCharacters(in: .whitespacesAndNewlines),
+            category: isStream ? "Canlı TV" : "Web / Video",
+            url: cleanURL,
+            isWeb: !isStream
+        )
+        channels.append(item)
+        saveChannels()
+        newName = ""
+        newURL = ""
+        showAddSheet = false
+    }
+
+    private func deleteChannel(_ channel: ChannelItem) {
+        withAnimation {
+            channels.removeAll { $0.id == channel.id }
+            saveChannels()
         }
     }
 }
